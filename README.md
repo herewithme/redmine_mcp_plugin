@@ -15,7 +15,7 @@ Version 0.4.0. Read-only by default. See [CHANGELOG.md](CHANGELOG.md).
 
 ## What an agent can do
 
-51 tools, each gated on the Redmine permission that covers the same act in the web interface. The
+52 tools, each gated on the Redmine permission that covers the same act in the web interface. The
 write and delete columns are hidden until read-only mode is switched off.
 
 | Domain | Read | Write | Delete |
@@ -25,7 +25,7 @@ write and delete columns are hidden until read-only mode is switched off.
 | Time | `list_time_entries` | `log_time`, `update_time_entry` | `delete_time_entry` |
 | Wiki | `list_wiki_pages`, `get_wiki_page`, `list_wiki_page_versions` | `update_wiki_page` | `delete_wiki_page` |
 | News | `list_news`, `get_news` | `create_news`, `update_news` | `delete_news` |
-| Files | `get_attachment`, `list_files` | `add_issue_attachment`, `add_file` | `delete_attachment` |
+| Files | `get_attachment`, `list_files` | `create_upload`, `add_issue_attachment`, `add_file` | `delete_attachment` |
 | Reference | `whoami`, `search`, `list_enumerations`, `list_users` | | |
 
 The permission behind each tool is in [docs/tools.md](docs/tools.md). Tools that were considered and

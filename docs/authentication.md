@@ -16,6 +16,29 @@ Every token mode also requires the REST API to be enabled in Administration → 
 For OAuth2, register an application under Administration → Applications, then send
 `Authorization: Bearer <token>`.
 
+## Upload URLs
+
+`create_upload` hands out one more kind of credential: a URL, `/mcp/uploads/<token>`, that takes the
+bytes of one file. The agent that asks for it holds no other credential it could send, since the
+OAuth2 token stays inside the MCP client, so the URL is its own proof, as a password reset link is.
+
+- It is a 40-character random value in core's `tokens` table, action `mcp_upload`, tied to the user
+  who asked. No migration: core's `Token.destroy_expired` purges it.
+- It works once, for 10 minutes. A request with the wrong `Content-Type` or an empty body is refused
+  before the URL is spent; one that core refuses for its size or extension spends it.
+- At most 10 are pending per user; asking for an eleventh drops the oldest, as core does for its own
+  tokens.
+- What it allows is storing one file, unattached, as that user, within `attachment_max_size` and the
+  extension lists. Nothing reads it back. The file reaches an issue or a project only through
+  `add_issue_attachment` or `add_file`, under the caller's permissions and OAuth2 scopes, as core's
+  REST upload reaches one only through the issue or file it is then attached to.
+- `create_upload` needs one of `edit_issues`, `edit_own_issues`, `add_issue_notes` or
+  `manage_files`, the permissions of the tools that attach the file. It is a write: read-only mode
+  hides it, and also refuses the URLs already issued.
+- The route makes the endpoint's own checks first: it is refused while the endpoint is disabled, and
+  for a browser `Origin` that is not this Redmine's or an allowed one. A locked user's URL is refused.
+- It needs the host name in Administration → Settings → General, from which the URL is built.
+
 ## Discovery
 
 Two documents let a client find the authorization server without being told where it is:

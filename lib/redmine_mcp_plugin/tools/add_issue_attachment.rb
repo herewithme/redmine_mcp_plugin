@@ -3,9 +3,12 @@
 module RedmineMcpPlugin
   module Tools
     class AddIssueAttachment < Tool
+      include Attachments
+
       tool 'add_issue_attachment',
-           title: 'Attach a text file to an issue',
-           description: 'Attach a text file to an issue. Notifies watchers as an issue update. End with the url.',
+           title: 'Attach a file to an issue',
+           description: 'Attach a file to an issue: a text file through content, any file, binary included, through ' \
+                        'the token of an upload to a create_upload URL. Notifies watchers as an issue update. End with the url.',
            permission: %i[edit_issues edit_own_issues add_issue_notes],
            plain: %w[description],
            write: true,
@@ -13,11 +16,13 @@ module RedmineMcpPlugin
              'type' => 'object',
              'properties' => {
                'issue' => { 'type' => 'integer', 'description' => 'Issue id.' },
-               'filename' => { 'type' => 'string', 'description' => 'With extension, e.g. report.md.' },
-               'content' => { 'type' => 'string', 'description' => 'The file text.' },
+               'filename' => { 'type' => 'string',
+                               'description' => 'With extension, e.g. report.md. Required with content; with token, renames the upload.' },
+               'content' => Attachments::CONTENT_PROPERTY,
+               'token' => Attachments::TOKEN_PROPERTY,
                'description' => { 'type' => 'string' }
              },
-             'required' => %w[issue filename content],
+             'required' => %w[issue],
              'additionalProperties' => false
            }
 
@@ -26,16 +31,10 @@ module RedmineMcpPlugin
       def perform(arguments)
         issue = fetch_issue(arguments['issue'])
         authorize_attachment!(issue)
-        content = arguments['content'].to_s.b
-        raise ToolError, 'content must not be empty' if content.empty?
+        attachment = pending_attachment(arguments)
 
         # Core's upload path: the file first, then the issue takes it by token.
         # save_attachments sets the description from the token hash, so it goes there.
-        attachment = Attachment.new(file: content, author: user)
-        attachment.filename     = arguments['filename'].to_s
-        attachment.content_type = Redmine::MimeType.of(attachment.filename) || 'text/plain'
-        raise ToolError, "Could not attach: #{attachment.errors.full_messages.join('; ')}" unless attachment.valid?
-
         issue.init_journal(user)
         Issue.transaction do
           attachment.save!
@@ -43,8 +42,8 @@ module RedmineMcpPlugin
           raise ToolError, "Could not attach: #{issue.errors.full_messages.join('; ')}" unless issue.save
         end
 
-        attachment_row(attachment).merge(issue_id: issue.id, journal_id: issue.current_journal&.id,
-                                         issue_url: absolute_url(:issue_url, issue))
+        attachment_row(attachment.reload).merge(issue_id: issue.id, journal_id: issue.current_journal&.id,
+                                                issue_url: absolute_url(:issue_url, issue))
       end
 
       # Core's rule is attributes_editable? or notes_addable?, per tracker; the

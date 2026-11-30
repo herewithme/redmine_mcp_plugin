@@ -35,6 +35,7 @@ module RedmineMcpPlugin
           Tools::CopyIssue,
           Tools::AddIssueNote,
           Tools::UpdateIssueNote,
+          Tools::CreateUpload,
           Tools::AddIssueAttachment,
           Tools::UpdateIssueChecklists,
           Tools::UpdateIssueRelations,

@@ -14,7 +14,10 @@ module RedmineMcpPlugin
                    'user to check the returned url. Before create_issue or update_issue call ' \
                    'get_issue_fields, and before log_time call list_enumerations with the project: ' \
                    'they list the fields, the required ones and their allowed values, so never guess ' \
-                   'a status, an activity or a custom field value.'
+                   'a status, an activity or a custom field value. To attach a file that is not text, ' \
+                   'such as a PDF, an image or an office document, call create_upload, POST the bytes ' \
+                   'to the URL it returns, then pass the token the upload answers with to ' \
+                   'add_issue_attachment or add_file.'
 
     # 2026-07-28 dropped initialize/notifications/initialized and added
     # server/discover. The older revisions are still what shipped clients speak,

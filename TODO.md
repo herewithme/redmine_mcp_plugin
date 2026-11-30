@@ -28,11 +28,6 @@ validations on. Revisit when core exposes them.
 |---|---|---|
 | Delete one version of a wiki page | `delete_wiki_pages` | `destroy_version` is a web action only |
 
-## Postponed: needs a binary transport
-
-`add_issue_attachment` and `add_file` take the file as text, so only text files can be sent. Images,
-PDFs and archives need a way to pass bytes, which the tools do not have yet.
-
 ## Postponed: requires the `admin` scope
 
 Redmine has no fine-grained permission for these; they are open to

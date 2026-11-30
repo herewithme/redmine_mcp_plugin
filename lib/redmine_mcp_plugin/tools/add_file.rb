@@ -3,10 +3,13 @@
 module RedmineMcpPlugin
   module Tools
     class AddFile < Tool
+      include Attachments
+
       tool 'add_file',
-           title: 'Add a text file to a project',
-           description: 'Add a text file to a project\'s Files module, on the project or on one of its ' \
-                        'versions. Project members may be emailed. End with the url.',
+           title: 'Add a file to a project',
+           description: 'Add a file to a project\'s Files module, on the project or on one of its versions: a text ' \
+                        'file through content, any file, binary included, through the token of an upload to a ' \
+                        'create_upload URL. Project members may be emailed. End with the url.',
            permission: :manage_files,
            plain: %w[description],
            write: true,
@@ -14,12 +17,14 @@ module RedmineMcpPlugin
              'type' => 'object',
              'properties' => {
                'project' => { 'type' => %w[string integer], 'description' => 'Project identifier or numeric id.' },
-               'filename' => { 'type' => 'string', 'description' => 'With extension, e.g. notes.md.' },
-               'content' => { 'type' => 'string', 'description' => 'The file text.' },
+               'filename' => { 'type' => 'string',
+                               'description' => 'With extension, e.g. notes.md. Required with content; with token, renames the upload.' },
+               'content' => Attachments::CONTENT_PROPERTY,
+               'token' => Attachments::TOKEN_PROPERTY,
                'description' => { 'type' => 'string' },
                'version' => { 'type' => 'integer', 'description' => 'Version id from get_project, to file it under that version.' }
              },
-             'required' => %w[project filename content],
+             'required' => %w[project],
              'additionalProperties' => false
            }
 
@@ -31,13 +36,8 @@ module RedmineMcpPlugin
 
         require_module!(project, :files)
         authorize!(:manage_files, project)
-        container = container_for(project, arguments['version'])
-        content   = arguments['content'].to_s.b
-        raise ToolError, 'content must not be empty' if content.empty?
-
-        attachment = Attachment.new(file: content, author: user)
-        attachment.filename     = arguments['filename'].to_s
-        attachment.content_type = Redmine::MimeType.of(attachment.filename) || 'text/plain'
+        container  = container_for(project, arguments['version'])
+        attachment = pending_attachment(arguments)
         save_or_refuse!(attachment, 'add the file')
 
         # Core's own path, mail included: the file is attached by its token.

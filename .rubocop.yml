@@ -43,10 +43,19 @@ Style/Documentation:
 Style/IfUnlessModifier:
   Enabled: false
 
-# User.find_by_api_key is a method Redmine defines, not a dynamic finder.
+# User.find_by_api_key and Attachment.find_by_token are methods Redmine
+# defines, not dynamic finders.
 Rails/DynamicFindBy:
   AllowedMethods:
     - find_by_api_key
+    - find_by_token
+
+# Registry.all is the list of tools, one line each: it grows with every tool
+# and says nothing about the complexity the cop measures.
+Metrics/MethodLength:
+  Exclude:
+    - 'test/**/*'
+    - 'lib/redmine_mcp_plugin/registry.rb'
 
 # These two reassign rows the way core's own controllers do, in one statement
 # and without callbacks, when an issue or a wiki page is deleted.
@@ -77,9 +86,6 @@ Naming/VariableNumber:
 
 # A test class is as long as what it covers.
 Metrics/ClassLength:
-  Exclude:
-    - 'test/**/*'
-Metrics/MethodLength:
   Exclude:
     - 'test/**/*'
 Metrics/AbcSize:

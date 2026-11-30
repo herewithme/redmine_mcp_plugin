@@ -44,9 +44,9 @@ Advertised only once read-only mode is switched off.
 | Scope | Label in Administration → Applications | Section | Used by |
 |---|---|---|---|
 | `add_issues` | Add issues | Issue tracking | `create_issue`; the target of `copy_issue` |
-| `edit_issues` | Edit issues | Issue tracking | `update_issue`, `add_issue_attachment`, `delete_attachment` on an issue |
+| `edit_issues` | Edit issues | Issue tracking | `update_issue`, `create_upload`, `add_issue_attachment`, `delete_attachment` on an issue |
 | `edit_own_issues` | Edit own issues | Issue tracking | The same, on one's own issue |
-| `add_issue_notes` | Add notes | Issue tracking - **not** the "Add notes" under Contacts | `add_issue_note`, `add_issue_attachment` |
+| `add_issue_notes` | Add notes | Issue tracking - **not** the "Add notes" under Contacts | `add_issue_note`, `create_upload`, `add_issue_attachment` |
 | `copy_issues` | Copy issues | Issue tracking | `copy_issue` |
 | `delete_issues` | Delete issues | Issue tracking | `delete_issue` |
 | `set_notes_private` | Set notes as private | Issue tracking | `private_notes` in `add_issue_note` and `update_issue_note` |
@@ -68,7 +68,7 @@ Advertised only once read-only mode is switched off.
 | `protect_wiki_pages` | Protect wiki pages | Wiki | A protected page in `update_wiki_page` and `delete_wiki_page` |
 | `delete_wiki_pages` | Delete wiki pages | Wiki | `delete_wiki_page` |
 | `delete_wiki_pages_attachments` | Delete attachments | Wiki | `delete_attachment` on a wiki page |
-| `manage_files` | Manage files | Files | `add_file`; `delete_attachment` on a project or a version |
+| `manage_files` | Manage files | Files | `create_upload`, `add_file`; `delete_attachment` on a project or a version |
 | `manage_news` | Manage news | News | `create_news`, `update_news`, `delete_news` |
 | `add_project` | Create project | Project | `create_project` for a root project; moving one in `update_project` |
 | `add_subprojects` | Create subprojects | Project | `create_project` for a subproject; moving one in `update_project` |

@@ -35,6 +35,9 @@ Redmine::Plugin.register :redmine_mcp_plugin do
            partial: 'settings/redmine_mcp_plugin_settings'
 end
 
+# The upload URLs are core tokens; their lifetime is declared to core, which purges them.
+RedmineMcpPlugin::UploadUrl.register
+
 # Doorkeeper is configured in a to_prepare block registered after the one that loads this file,
 # so its controllers must not be touched before after_initialize.
 Rails.application.config.after_initialize { RedmineMcpPlugin::DoorkeeperUrlOptions.apply }
