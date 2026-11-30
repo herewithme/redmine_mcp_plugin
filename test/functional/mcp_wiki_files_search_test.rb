@@ -145,7 +145,7 @@ class McpWikiFilesSearchTest < Redmine::ControllerTest
   def test_add_file_refuses_an_empty_file_a_foreign_version_and_a_disabled_module
     arguments = { 'project' => 'ecookbook', 'filename' => 'notes.md', 'content' => 'X' }
     assert_no_difference 'Attachment.count' do
-      assert_match 'Missing required argument: content', refusal(call_tool('add_file', arguments.merge('content' => '')))
+      assert_match 'content must not be empty', refusal(call_tool('add_file', arguments.merge('content' => '')))
       assert_match 'has no version with id 999999', refusal(call_tool('add_file', arguments.merge('version' => 999_999)))
       Project.find(1).disable_module!(:files)
       assert_match 'files module is not enabled', refusal(call_tool('add_file', arguments))

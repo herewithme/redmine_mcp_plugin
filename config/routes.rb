@@ -8,6 +8,9 @@ RedmineApp::Application.routes.draw do
   get    'mcp' => 'mcp#stream'
   delete 'mcp' => 'mcp#terminate'
 
+  # The one-time upload URLs create_upload hands out. See McpUploadsController.
+  post 'mcp/uploads/:token' => 'mcp_uploads#create', as: :mcp_upload
+
   # OAuth2 discovery. A client reads these unauthenticated, before it has a
   # token, to find out where to get one. See McpMetadataController.
   #

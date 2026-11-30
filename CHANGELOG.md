@@ -7,6 +7,27 @@ plugin list shows it, and MCP clients read it as `serverInfo.version`.
 
 ## [Unreleased]
 
+### Added
+
+- `create_upload` returns a one-time URL, valid 10 minutes, that takes the bytes of one file of any
+  type: PDF, image, office document, archive. `add_issue_attachment` and `add_file` attach it by
+  the `token` the upload answers with, and rename it with `filename`. A model cannot write a binary
+  file into a tool argument, so it no longer has to ask a person to attach one. The URL is core's
+  token, purged by core; see [docs/authentication.md](docs/authentication.md#upload-urls).
+  **Upgrade step:** none for OAuth2: `create_upload` uses the scopes of the tools that attach the
+  file. With writes on, it is listed to any user holding one of them.
+
+### Changed
+
+- `add_issue_attachment` and `add_file` no longer require `content` and `filename`: they take one of
+  `content` with `filename`, or `token`. Called with neither, they say so.
+
+### Fixed
+
+- `InvalidArgument` could not be loaded by name, being defined in `tool_error.rb`. In development and
+  test, where code loads on demand, the first such refusal of a process could answer `Internal
+  error` instead of naming the argument. It has its own file.
+
 ## [0.4.0] - 2026-11-11
 
 ### Added

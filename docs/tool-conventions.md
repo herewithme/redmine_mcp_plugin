@@ -127,11 +127,21 @@ annotated destructive and tells the agent to get explicit confirmation first.
 ## Attachments
 
 Attachments: `get_issue` lists them, `get_attachment` reads a text file within
-`file_max_size_displayed` and reports a binary or larger file as omitted, and `add_issue_attachment`
-adds a text file through core's token path, so `attachment_max_size` and the extension lists apply.
-It saves the attachment with a journal, and Redmine mails the watchers when `issue_updated` or
-`issue_attachment_added` is a notified event. `delete_attachment` removes one, under its container's rule. Binary attachments are out of scope;
-see [TODO.md](../TODO.md).
+`file_max_size_displayed` and reports a binary or larger file as omitted.
+
+`add_issue_attachment` and `add_file` take a file in one of two ways, never both:
+
+- `content` and `filename`, for a text file the model writes.
+- `token`, for any file, binary included. A model cannot write the bytes of a PDF, so they travel
+  outside the conversation: `create_upload` returns a one-time URL, the agent posts the file to it,
+  for instance with `curl -X POST -H "Content-Type: application/octet-stream" --data-binary @report.pdf "<upload_url>"`,
+  and the upload answers with core's attachment token. A `filename` renames the upload, as core's
+  attach by token does. The URL is described in [authentication.md](authentication.md#upload-urls).
+
+Both go through core's token path, so `attachment_max_size` and the extension lists apply.
+`add_issue_attachment` saves the attachment with a journal, and Redmine mails the watchers when
+`issue_updated` or `issue_attachment_added` is a notified event. `delete_attachment` removes one,
+under its container's rule.
 
 ## Relations
 

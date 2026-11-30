@@ -5,6 +5,9 @@
 # Everything security-relevant happens here or in Authenticator; the Dispatcher
 # below is pure protocol.
 class McpController < ApplicationController
+  # require_endpoint_enabled and verify_origin, shared with McpUploadsController.
+  include RedmineMcpPlugin::RequestGuards
+
   # Core's CSRF check applies to cookie-authenticated requests. For the token
   # modes there is no ambient credential to forge, and an MCP client cannot
   # obtain a Rails authenticity token, so the check is skipped -- and the
@@ -97,32 +100,6 @@ class McpController < ApplicationController
   end
 
   private
-
-  def require_endpoint_enabled
-    return if RedmineMcpPlugin::Settings.enabled?
-
-    render json: { error: 'The MCP endpoint is disabled. An administrator can enable it under ' \
-                          'Administration > Plugins > Redmine MCP Server.' },
-           status: :forbidden
-  end
-
-  # The Origin validation the transport spec makes a MUST. It keeps a foreign
-  # web page from calling the endpoint through a visitor's browser.
-  #
-  # Compared with the configured address, not request.base_url: that one is the
-  # Host header, and under DNS rebinding it carries the attacker's domain just
-  # as the Origin does, so the two would always match.
-  #
-  # Non-browser MCP clients send no Origin header, so they are unaffected. The
-  # cookie-authenticated mode must send one: see verify_session_request.
-  def verify_origin
-    origin = request.headers['Origin'].presence
-    return if origin.nil?
-    return if origin == RedmineMcpPlugin::PublicUrl.origin(request)
-    return if RedmineMcpPlugin::Settings.allowed_origins.include?(origin)
-
-    render json: { error: 'Origin not allowed' }, status: :forbidden
-  end
 
   def authenticate_mcp_request
     result = RedmineMcpPlugin::Authenticator.new(request, self).authenticate

@@ -71,8 +71,9 @@ Parameters, refusals and the behaviour shared across tools are in [tool-conventi
 |---|---|
 | `get_attachment` | `view_issues`, through core's `Attachment#visible?`. Metadata, and the content of a text file within `file_max_size_displayed` |
 | `list_files` | `view_files`, with the Files module on. The project's files and those of its versions, as core's `/projects/:id/files.json` |
-| `add_issue_attachment` (write) | `edit_issues`, `edit_own_issues` or `add_issue_notes`, as core's `attachments_addable?`. A text file within `attachment_max_size` and the extension lists; saved with a journal, so watchers are mailed as for an issue update |
-| `add_file` (write) | `manage_files`, with the Files module on. A text file, on the project or on one of its versions; mails members when `file_added` is a notified event, as core |
+| `create_upload` (write) | `edit_issues`, `edit_own_issues`, `add_issue_notes` or `manage_files`, the permissions of the two tools below. A one-time URL, valid 10 minutes, that stores one file of any type, unattached; see [authentication.md](authentication.md#upload-urls) |
+| `add_issue_attachment` (write) | `edit_issues`, `edit_own_issues` or `add_issue_notes`, as core's `attachments_addable?`. A text file in `content`, or any file uploaded with `create_upload`, within `attachment_max_size` and the extension lists; saved with a journal, so watchers are mailed as for an issue update |
+| `add_file` (write) | `manage_files`, with the Files module on. A text file in `content`, or any file uploaded with `create_upload`, on the project or on one of its versions; mails members when `file_added` is a notified event, as core |
 | `delete_attachment` (write) | The container's rule, as core's `Attachment#deletable?`: `edit_issues` or `edit_own_issues` on an issue, where the removal is journaled, `manage_files` on a project or a version, `delete_wiki_pages_attachments` on a wiki page |
 
 ## Search and reference data
