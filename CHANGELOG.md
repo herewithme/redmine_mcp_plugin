@@ -7,6 +7,8 @@ plugin list shows it, and MCP clients read it as `serverInfo.version`.
 
 ## [Unreleased]
 
+## [0.5.0] - 2026-12-14
+
 ### Added
 
 - `create_upload` returns a one-time URL, valid 10 minutes, that takes the bytes of one file of any
@@ -282,7 +284,8 @@ The version declared by
 unchanged, by [stenikgroup/redmine_mcp_plugin](https://github.com/stenikgroup/redmine_mcp_plugin)
 through all of its work. This fork starts from stenikgroup's last commit, `19ce030`.
 
-[Unreleased]: https://github.com/herewithme/redmine_mcp_plugin/compare/v0.4.0...HEAD
+[Unreleased]: https://github.com/herewithme/redmine_mcp_plugin/compare/v0.5.0...HEAD
+[0.5.0]: https://github.com/herewithme/redmine_mcp_plugin/compare/v0.4.0...v0.5.0
 [0.4.0]: https://github.com/herewithme/redmine_mcp_plugin/compare/v0.3.0...v0.4.0
 [0.3.0]: https://github.com/herewithme/redmine_mcp_plugin/compare/v0.2.1...v0.3.0
 [0.2.1]: https://github.com/herewithme/redmine_mcp_plugin/compare/v0.2.0...v0.2.1
