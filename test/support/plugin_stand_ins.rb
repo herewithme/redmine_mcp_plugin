@@ -33,8 +33,11 @@ module McpPluginStandIns
   # additional_tags keeps issue tags behind a setting that is off by default.
   def issue_tags_active!(enabled)
     return AdditionalTags.active_issue_tags = enabled unless REAL_ADDITIONAL_TAGS
+    # Since December 2026 the setting is one of additionals' extended
+    # settings, and the plugin registers none with Redmine.
+    return AdditionalTags.write_setting(:active_issue_tags, enabled) if AdditionalTags.respond_to?(:write_setting)
 
-    # A symbol key, as the plugin reads it.
+    # A symbol key, as the releases before read it.
     settings = Setting.plugin_additional_tags.dup
     settings[:active_issue_tags] = enabled ? '1' : '0'
     Setting.plugin_additional_tags = settings
